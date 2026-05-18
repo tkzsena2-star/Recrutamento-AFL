@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFL - Santa Group | Recrutamento AFL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #d4af37 0%, #f1d592 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .bg-mesh {
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(38, 39%, 15%, 1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(38, 39%, 10%, 1) 0, transparent 50%), 
+                radial-gradient(at 100% 100%, hsla(38, 39%, 15%, 1) 0, transparent 50%), 
+                radial-gradient(at 0% 100%, hsla(38, 39%, 10%, 1) 0, transparent 50%);
+        }
+        .card-blur {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gold-border {
+            border-left: 4px solid #d4af37;
+        }
+        .animate-glow {
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(212, 175, 55, 0.2); }
+            to { text-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
+        }
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 1rem;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen">
+
+    <!-- Auth Protection & Admin UI -->
+    <script>
+        (function() {
+            const session = JSON.parse(localStorage.getItem('afl_session'));
+            if (!session) {
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
+
+    <div id="adminPanel" class="hidden fixed top-6 right-6 z-50">
+        <button onclick="toggleAdminModal()" class="bg-amber-500 text-black font-bold px-4 py-2 rounded-full shadow-lg hover:bg-amber-400 transition-all flex items-center space-x-2">
+            <span class="text-sm uppercase tracking-tighter">Gerenciar Acessos</span>
+            <span class="bg-black/20 rounded-full p-1">⚙️</span>
+        </button>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="adminModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm">
+        <div class="card-blur w-full max-w-lg p-8 rounded-[2.5rem] relative border border-amber-500/30">
+            <button onclick="toggleAdminModal()" class="absolute top-6 right-6 text-zinc-500 hover:text-white">✕</button>
+            <h2 class="text-2xl font-bold mb-6 gold-gradient uppercase">Painel de Recrutamento</h2>
+            
+            <form id="createUserForm" class="space-y-4 mb-8">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="email" id="newUserEmail" placeholder="E-mail do Afiliado" required class="bg-black/50 border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:border-amber-500 outline-none">
+                    <input type="password" id="newUserPass" placeholder="Senha Temporária" required class="bg-black/50 border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:border-amber-500 outline-none">
+                </div>
+                <button type="submit" class="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 transition-all uppercase text-xs tracking-widest">
+                    Criar Novo Acesso
+                </button>
+            </form>
+
+            <div class="border-t border-zinc-800 pt-6">
+                <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">Usuários Ativos</h3>
+                <div id="userList" class="space-y-2 max-height-[200px] overflow-y-auto">
+                    <!-- Usuários aparecerão aqui -->
+                </div>
+            </div>
+            
+            <button onclick="logout()" class="mt-8 w-full border border-red-500/50 text-red-500 py-2 rounded-xl hover:bg-red-500/10 transition-all text-xs uppercase font-bold">
+                Sair da Conta
+            </button>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="container mx-auto px-6 pt-20 pb-12">
+        <div class="flex flex-col items-start space-y-4">
+            <div class="inline-flex items-center space-x-2 bg-zinc-900 px-3 py-1 rounded-full border border-zinc-800">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                <span class="text-xs font-bold text-zinc-400 uppercase tracking-widest">Sistema Online</span>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-extrabold tracking-tighter uppercase leading-none">
+                Recrutamento <span class="gold-gradient animate-glow">AFL</span>
+            </h1>
+            <p class="text-xl md:text-2xl font-light text-zinc-400 tracking-[0.2em] uppercase">
+                Santa Group
+            </p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        <!-- Introduction Cards (Inspired by the image) -->
+        <div class="grid md:grid-cols-3 gap-6 mb-24">
+            <div class="card-blur p-8 rounded-2xl group hover:border-amber-500/50 transition-all duration-300">
+                <div class="bg-amber-500/10 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+                    <span class="text-2xl">🎯</span>
+                </div>
+                <h3 class="text-amber-500 font-bold uppercase tracking-wider mb-2">Estratégia</h3>
+                <p class="text-zinc-400 font-light">Estratégias de venda em um só lugar para maximizar seus resultados.</p>
+            </div>
+            <div class="card-blur p-8 rounded-2xl group hover:border-amber-500/50 transition-all duration-300">
+                <div class="bg-amber-500/10 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+                    <span class="text-2xl">🧠</span>
+                </div>
+                <h3 class="text-amber-500 font-bold uppercase tracking-wider mb-2">Treinamento</h3>
+                <p class="text-zinc-400 font-light">Capacitação focada por perfil de cliente e situação de mercado.</p>
+            </div>
+            <div class="card-blur p-8 rounded-2xl group hover:border-amber-500/50 transition-all duration-300">
+                <div class="bg-amber-500/10 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+                    <span class="text-2xl">📈</span>
+                </div>
+                <h3 class="text-amber-500 font-bold uppercase tracking-wider mb-2">Resultado</h3>
+                <p class="text-zinc-400 font-light">Foco total em ataque, defesa, meio de campo e pós-jogo.</p>
+            </div>
+        </div>
+
+        <!-- Methods Section -->
+        <section class="mb-24">
+            <h2 class="text-3xl font-bold mb-4 flex items-center">
+                <span class="w-12 h-1px bg-amber-500 mr-4"></span>
+                MÉTODOS DO GUSTA
+            </h2>
+            <p class="text-zinc-500 mb-12 max-w-2xl">
+                O padrão de venda SantaGroup não é sobre sorte, é sobre processo. 
+                Siga os métodos abaixo para dominar a arte da conversão e elevar seu nível no AFL.
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Método 1 -->
+                <div class="card-blur p-8 rounded-3xl gold-border flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-4 mb-4">
+                            <span class="text-3xl">🔥</span>
+                            <h3 class="text-xl font-bold">Método 1 — Fechamento (Fazer o Gol)</h3>
+                        </div>
+                        <p class="text-zinc-300 mb-6">
+                            Venda é decisão. O fechamento é o momento onde você assume a responsabilidade pela escolha do cliente. Se ele travou, ele está com medo ou dúvida. Sua função é identificar a trava, aplicar o gatilho correto e conduzir com autoridade. Não espere o cliente dizer "quero comprar", você deve levá-lo até lá.
+                        </p>
+                    </div>
+                    <a href="https://drive.google.com/file/d/1rIfjeGiENnEDUWZhy7n3ZQT56Yq4Q093/view" target="_blank" class="inline-flex items-center space-x-2 bg-amber-500 text-black font-bold px-4 py-2 rounded-lg hover:bg-amber-400 transition-colors w-fit">
+                        <span>📎 Material de apoio</span>
+                    </a>
+                </div>
+
+                <!-- Método 2 -->
+                <div class="card-blur p-8 rounded-3xl gold-border">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <span class="text-3xl">🎯</span>
+                        <h3 class="text-xl font-bold">Método 2 — Controle da Conversa</h3>
+                    </div>
+                    <p class="text-zinc-300">
+                        Quem pergunta, lidera. Se o cliente começar a fazer muitas perguntas aleatórias, você perdeu o "frame" da conversa. Puxe o controle de volta fazendo perguntas estratégicas que o levem ao objetivo. Se o cliente for improdutivo ou tóxico, não perca tempo: encerre com educação e foque no próximo lead da fila. Tempo é dinheiro.
+                    </p>
+                </div>
+
+                <!-- Método 3 -->
+                <div class="card-blur p-8 rounded-3xl gold-border">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <span class="text-3xl">💰</span>
+                        <h3 class="text-xl font-bold">Método 3 — Valorização do Produto</h3>
+                    </div>
+                    <p class="text-zinc-300 mb-4">
+                        Preço é o que se paga, valor é o que se leva. Nunca entregue o preço de bandeja. Construa o valor primeiro, mostre os benefícios exclusivos da SantaGroup e crie a percepção de que o produto é indispensável. O desconto é uma ferramenta de fechamento, não de abertura.
+                    </p>
+                    <div class="bg-black/40 p-4 rounded-xl border border-zinc-800">
+                        <p class="text-amber-500 font-mono text-sm mb-1">Estratégia de Ancoragem:</p>
+                        <p class="text-zinc-400">VIP Platinum = R$200 (Ancoragem)</p>
+                        <p class="text-zinc-400">→ Sempre defenda o valor cheio primeiro</p>
+                        <p class="text-zinc-400">→ Use bônus ou descontos apenas como "empurrão final"</p>
+                    </div>
+                </div>
+
+                <!-- Método 4 -->
+                <div class="card-blur p-8 rounded-3xl gold-border">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <span class="text-3xl">✅</span>
+                        <h3 class="text-xl font-bold">Método 4 — Domínio Total dos Valores</h3>
+                    </div>
+                    <p class="text-zinc-300 mb-4">
+                        A hesitação é a inimiga da venda. Se você precisa consultar a planilha para cada pergunta, você demonstra insegurança. O domínio dos valores passa autoridade imediata. Decore a tabela de preços como se fosse seu próprio número de telefone.
+                    </p>
+                    <ul class="space-y-2 text-zinc-400">
+                        <li class="flex items-center space-x-2">
+                            <span class="text-green-500">✔</span>
+                            <span>Transmite autoridade instantânea</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <span class="text-green-500">✔</span>
+                            <span>Elimina silêncios constrangedores</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <span class="text-green-500">✔</span>
+                            <span>Aumenta a percepção de profissionalismo</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Método 5 -->
+                <div class="card-blur p-8 rounded-3xl gold-border">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <span class="text-3xl">❌</span>
+                        <h3 class="text-xl font-bold">Método 5 — Postura Profissional</h3>
+                    </div>
+                    <p class="text-zinc-300 mb-4">
+                        Mantenha o alto nível. Termos como "cashback" ou promessas de "dinheiro fácil" atraem o público errado e degradam a marca. Você está vendendo uma oportunidade exclusiva, não uma pechincha.
+                    </p>
+                    <div class="space-y-2 text-zinc-400">
+                        <p class="flex items-center space-x-2"><span>❌</span> <span>Evite gírias excessivas</span></p>
+                        <p class="flex items-center space-x-2"><span>❌</span> <span>Nunca implore pela venda</span></p>
+                        <p class="flex items-center space-x-2"><span>❌</span> <span>Mantenha a imersão do ecossistema SantaGroup</span></p>
+                    </div>
+                </div>
+
+                <!-- Método 6 -->
+                <div class="card-blur p-8 rounded-3xl gold-border">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <span class="text-3xl">📊</span>
+                        <h3 class="text-xl font-bold">Método 6 — Gestão de Energia (F1)</h3>
+                    </div>
+                    <p class="text-zinc-300 mb-4 text-sm">
+                        Seu tempo é seu recurso mais valioso. Aprenda a classificar seus clientes para investir energia onde o ROI (Retorno sobre Investimento) é maior.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 text-xs mb-4">
+                        <div class="bg-zinc-900/50 p-3 rounded-lg border border-zinc-800">
+                            <p class="text-amber-400 font-bold">🥇 Tier 1 (High Ticket)</p>
+                            <p class="text-zinc-500">Foco total e atendimento VIP</p>
+                        </div>
+                        <div class="bg-zinc-900/50 p-3 rounded-lg border border-zinc-800">
+                            <p class="text-zinc-300 font-bold">🥈 Tier 2 (Promissores)</p>
+                            <p class="text-zinc-500">Clientes com alto potencial</p>
+                        </div>
+                        <div class="bg-zinc-900/50 p-3 rounded-lg border border-zinc-800">
+                            <p class="text-orange-400/80 font-bold">🥉 Tier 3 (Padrão)</p>
+                            <p class="text-zinc-500">Atendimento eficiente e rápido</p>
+                        </div>
+                        <div class="bg-zinc-900/50 p-3 rounded-lg border border-zinc-800">
+                            <p class="text-blue-400 font-bold">🔹 Tier 4/5 (Base)</p>
+                            <p class="text-zinc-500">Nutrição automática/massa</p>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-amber-500 font-bold text-sm">→ Inteligência emocional: Não se desgaste com quem não quer evoluir.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Golden Rule -->
+        <section class="mb-24 text-center py-16 card-blur rounded-[3rem] border-amber-500/20 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent"></div>
+            <span class="text-5xl mb-6 block">⚠️</span>
+            <h2 class="text-4xl md:text-5xl font-black mb-6 uppercase tracking-tighter">Regra de Ouro</h2>
+            <p class="text-2xl md:text-3xl font-light text-zinc-400 italic max-w-3xl mx-auto px-6">
+                "Venda é condução. <span class="text-amber-500 font-bold">Quem controla a conversa, controla o resultado.</span>"
+            </p>
+        </section>
+
+        <!-- Video Section -->
+        <section class="max-w-4xl mx-auto mb-24">
+            <h2 class="text-3xl font-bold mb-8 text-center uppercase tracking-widest">Treinamento em Vídeo</h2>
+            <div class="video-container shadow-2xl shadow-amber-500/10">
+                <iframe src="https://drive.google.com/file/d/1rIfjeGiENnEDUWZhy7n3ZQT56Yq4Q093/preview" allow="autoplay"></iframe>
+            </div>
+        </section>
+    </main>
+
+    <footer class="container mx-auto px-6 py-12 border-t border-zinc-900">
+        <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <div class="flex items-center space-x-3">
+                <div class="bg-amber-500 text-black font-black w-10 h-10 flex items-center justify-center rounded-lg text-sm">SG</div>
+                <div>
+                    <p class="text-xs text-zinc-500 uppercase tracking-widest">Desenvolvido por</p>
+                    <p class="font-bold text-amber-500 uppercase">Santa Group</p>
+                </div>
+            </div>
+            <p class="text-zinc-600 text-sm">© 2026 AFL Santa Group. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        const adminPanel = document.getElementById('adminPanel');
+        const adminModal = document.getElementById('adminModal');
+        const userList = document.getElementById('userList');
+        const createUserForm = document.getElementById('createUserForm');
+        
+        // Inicializar Dashboard
+        function initDashboard() {
+            const session = JSON.parse(localStorage.getItem('afl_session'));
+            if (session && session.role === 'admin') {
+                adminPanel.classList.remove('hidden');
+                renderUserList();
+            }
+        }
+
+        function toggleAdminModal() {
+            adminModal.classList.toggle('hidden');
+        }
+
+        function logout() {
+            localStorage.removeItem('afl_session');
+            window.location.href = 'login.html';
+        }
+
+        function renderUserList() {
+            const users = JSON.parse(localStorage.getItem('afl_users') || '[]');
+            userList.innerHTML = users.length ? '' : '<p class="text-zinc-600 text-xs italic">Nenhum usuário criado.</p>';
+            
+            users.forEach((user, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center bg-black/30 p-3 rounded-lg border border-zinc-900';
+                div.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="text-white text-sm font-medium">${user.email}</span>
+                        <span class="text-zinc-600 text-[10px] uppercase font-bold">Acesso Comum</span>
+                    </div>
+                    <button onclick="deleteUser(${index})" class="text-red-500 hover:text-red-400 text-xs p-2">✕</button>
+                `;
+                userList.appendChild(div);
+            });
+        }
+
+        createUserForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('newUserEmail').value;
+            const password = document.getElementById('newUserPass').value;
+            
+            const users = JSON.parse(localStorage.getItem('afl_users') || '[]');
+            
+            if (users.some(u => u.email === email)) {
+                alert('Este e-mail já possui acesso.');
+                return;
+            }
+
+            users.push({ email, password });
+            localStorage.setItem('afl_users', JSON.stringify(users));
+            
+            createUserForm.reset();
+            renderUserList();
+        });
+
+        window.deleteUser = function(index) {
+            if (confirm('Deseja remover este acesso?')) {
+                const users = JSON.parse(localStorage.getItem('afl_users') || '[]');
+                users.splice(index, 1);
+                localStorage.setItem('afl_users', JSON.stringify(users));
+                renderUserList();
+            }
+        }
+
+        initDashboard();
+    </script>
+</body>
+</html>
