@@ -152,6 +152,6 @@ O sistema realiza:
 
 ## 👨‍💻 Desenvolvido por
 
-**Santa Group**
+**CtoCris**
 
 Todos os direitos reservados © 2026.
